@@ -40,40 +40,38 @@ This should take less than 10 seconds on a desktop computer.
 ## Input files
 admixslug requires two input files;
 
-  - a reference file with information from high-quality samples, including the contaminant panel (e.g. tests/data/ref_bigsteffi.csv.xz)
-  - a sample file that stores read information for a sample in compact format (e.g. tests/data/FQ.L30MQ25_bigsteffi52.bam, which contains nuclear DNA data from the Forbes' Quarry Neandertal from Gibraltar).
+  - a reference file with information from high-quality samples, including the contaminant panel (e.g. tests/data/admixslug_reference_ascertained.csv.xz). This reference file is also ascertained for the sites in the capture design in Skov et al., 2022, and used in our study.
+  - a sample file that stores read information for a sample in compact format (e.g. tests/data/FQ.L30MQ25_ontarget.bam, which contains nuclear DNA data from the Forbes' Quarry Neandertal from Gibraltar, and is filtered for a minimum length of 30bp and mapping quality of 25, as well as the sites in the ascertainment).
 
 
 ```
-admixslug-bam --bam tests/data/FQ.L30MQ25_bigsteffi52.bam --out tests/data/FQ_bigsteffi52.in.xz  --ref tests/data/ref_bigsteffi.csv.xz
+admixslug-bam --bam tests/data/FQ.L30MQ25_ontarget.bam --out tests/data/FQ.L30MQ25_ontarget.in.xz  --ref tests/data/admixslug_reference_ascertained.csv.xz
 ```
-The reference file is created exactly the same way as in admixfrog (https://github.com/benjaminpeter/admixfrog). The bamfile
-contains the reads to be analyzed, and the `--out` flag designates where the
-input file will be stored. see `admixslug-bam --help` for details.
+The reference file is created exactly the same way as in admixfrog (https://github.com/benjaminpeter/admixfrog). 
+The bamfile contains the reads to be analyzed, and the `--out` flag designates where the input file will be stored. see `admixslug-bam --help` for details.
+Note that if the .in.xz file with the same name already exists, the command will not run.
 
 On a desktop computer, this step takes less than a minute.
 
 ## Quickstart
 
-The following command runs admixslug on a single sample stored in
-`tests/data/FQ_bigsteffi52.in.xz` using the sites from `tests/data/ref_bigsteffi.csv.xz`
-and saving the output files in `outputs/FQ_bigsteffi52`
+The following command runs admixslug on a single sample stored in `tests/data/FQ.L30MQ25_ontarget.in.xz` using the sites from `tests/data/admixslug_reference_ascertained.csv.xz`
+and saving the output files in `outputs/FQ.L30MQ25_ontarget`
 
 ```
-admixslug --infile tests/data/FQ_bigsteffi52.in.xz \
-        --ref tests/data/ref_bigsteffi.csv.xz \
-        -o outputs/FQ_bigsteffi52  \
+admixslug --infile tests/data/FQ.L30MQ25_ontarget.in.xz \
+        --ref tests/data/admixslug_reference_ascertained.csv.xz \
+        -o outputs/FQ.L30MQ25_ontarget  \
         --states ALT VIN CHA DEN  \
         --cont-id EUR  \
         --ancestral PAN \
         --ll-tol 0.01  \
         --ptol 0.001   \
         --max-iter 100 \
-        --filter-pos 50 \
         --filter-ancestral  \
-        --len-bin-size 2000\
-        --jk-resamples 10\
-        --output-jk-sfs\
+        --len-bin-size 2000 \
+        --jk-resamples 10 \
+        --output-jk-sfs \
         --output-fstats
 ```
 
@@ -107,48 +105,90 @@ This file, named {out}.cont.xz contains contamination information for different 
 and different categories (sequences with no deamination, sequences with terminal
 deamination etc.).
 
+The column "rg" stands for the read group, and shows the name of the library and the status of terminal deamination. 
+The column "cont" shows the estimate of present-day human DNA contamination for the read group, and the standard error of this estimate is reported in the "se_cont" column. Subsequently, the confidence interval around the mean estimate can be found in columns "l_cont" and "h_cont". The coulmn n_exact reports the number of sequences in each categorty, and n_sites is the number of total sites. 
+
 ```
-rg            cont      n_exact  n_sites  se_cont   l_cont    h_cont
-library1_255_0  0.972531  53135    669098   0.006565  0.959664  0.985398
-library2_255_0  0.889277  36158    669098   0.009955  0.869765  0.908789
-library3_255_0  0.947004  76550    669098   0.009063  0.929241  0.964766
+rg           cont      n_exact  n_sites  se_cont   l_cont    h_cont
+D1194_255_0  0.087352  1090     702541   0.017548  0.052958  0.121745
+D1243_255_0  0.167939  2624     702541   0.013671  0.141143  0.194735
+D1197_0_0    0.010575  774      702541   0.009531  0.000000  0.029257
+D1175_255_0  0.134773  494      702541   0.032563  0.070950  0.198597
+D1195_255_0  0.128928  575      702541   0.032337  0.065547  0.192309
+D1192_255_0  0.098715  745      702541   0.022338  0.054934  0.142497
+D1190_255_0  0.112458  550      702541   0.027790  0.057989  0.166927
 ```
 
 #### SFS file
 This file, named {out}.sfs.xz contains info on the estimated SFS
 
 ```
-sex_chrom  VIN_anc  VIN_der  CHA_anc  CHA_der  ALT_anc  ALT_der  DEN_anc  DEN_der  PAN_anc  PAN_der  F         tau       n_snps  n_reads  n_endo        read_ratio  cont_est  psi        se_tau    l_tau     h_tau     se_F      l_F       h_F
-autosome   0        2        0        2        0        2        0        2        1        0        0.289165  0.970069  47982   80951    9278.798637   0.617151    0.885378  0.571462   0.024662  0.921731  1.000000  0.074776  0.142604  0.435727
-autosome   0        2        0        2        0        2        2        0        1        0        0.232955  0.893832  35125   57736    6577.306616   0.344759    0.886080  0.274166   0.068626  0.759325  1.000000  0.080282  0.075602  0.390308
-autosome   2        0        2        0        2        0        0        2        1        0        0.367088  0.010731  42742   69756    7865.868251   0.169577    0.887237  0.189765   0.010181  0.000000  0.030685  0.239400  0.000000  0.836312
-autosome   1        1        0        2        1        1        2        0        1        0        0.423531  0.519948  665     1068     128.319719    0.183521    0.879850  0.137579   0.093208  0.337260  0.702636  0.237326  0.000000  0.888690
+sex_chrom  VIN_anc  VIN_der  CHA_anc  CHA_der  ALT_anc  ALT_der  DEN_anc  DEN_der  PAN_anc  PAN_der  F         tau       n_snps  n_reads  n_endo       read_ratio  cont_est  psi        se_tau    l_tau     h_tau     se_F      l_F       h_F
+autosome   2        0        2        0        2        0        0        2        1        0        0.000000  0.006242  2077    2114     1967.954712  0.020814    0.069085  0.217160   0.002965  0.000431  0.012054  0.001635  0.000000  0.003205
+autosome   0        2        0        2        0        2        2        0        1        0        0.135419  0.976608  1826    1868     1745.510393  0.924518    0.065573  0.182230   0.005431  0.965964  0.987252  0.056133  0.025397  0.245440
+autosome   2        0        2        0        1        1        2        0        1        0        0.427106  0.086308  313     319      296.678432   0.087774    0.069974  0.107269   0.017988  0.051051  0.121564  0.453666  0.000000  1.000000
+autosome   2        0        2        0        2        0        2        0        1        0        0.000004  0.000776  8656    8852     8260.925029  0.020447    0.066773  0.295383   0.001131  0.000000  0.002993  0.000928  0.000000  0.001822
+autosome   2        0        0        2        2        0        2        0        1        0        0.093577  0.143895  134     137      128.006595   0.145985    0.065645  0.175732   0.031388  0.082376  0.205415  0.575827  0.000000  1.000000
+autosome   2        0        2        0        2        0        1        1        1        0        0.997398  0.012546  765     796      738.256674   0.040201    0.072542  0.393774   0.005401  0.001960  0.023132  0.008913  0.979929  1.000000
+
 ```
 
-Admixslug outputs another file named {out}.jksfs.xz which contains the same
-information but for each JK resample.
+Admixslug outputs another file named {out}.jksfs.xz which contains the same information but for each JK resample. This file is important, as it can be used for calculating the F(A|B) statistics, to understand split times between population in that are represented by the Neandertals with  high-coverage genomes, that are used in the reference, and the low-coverage and contaminated target genome.
+
+{out}.jksfs.xz has an additional column at the end, "rep" showing the number of the jackknife replicate.
+
+```
+sex_chrom  VIN_anc  VIN_der  CHA_anc  CHA_der  ALT_anc  ALT_der  DEN_anc  DEN_der  PAN_anc  PAN_der  F         tau       n_snps       n_reads  n_endo       read_ratio  cont_est  psi        rep
+autosome   2        0        2        0        2        0        0        2        1        0        0.000000  0.006247  2074.000000  2111     1965.271807  0.020843    0.069033  0.217684   0
+autosome   0        2        0        2        0        2        2        0        1        0        0.134223  0.976746  1825.000000  1867     1744.658367  0.925013    0.065528  0.187283   0
+autosome   2        0        2        0        1        1        2        0        1        0        0.428433  0.086604  312.000000   318      295.865179   0.088050    0.069606  0.107388   0
+autosome   2        0        2        0        2        0        2        0        1        0        0.000004  0.000776  8631.000000  8827     8237.769116  0.020505    0.066753  0.296331   0
+autosome   2        0        0        2        2        0        2        0        1        0        0.094372  0.145061  133.000000   136      127.015283   0.147059    0.066064  0.175296   0
+
+```
+
+F(A|B) statistics can be calculated using this file, for example in R:
+
+
+```
+FQ_jksfs=read.csv("FQ.L30MQ25_ontarget.jksfs.xz") %>%
+  subset(sex_chrom=="autosome") 
+
+FQ_fab_jk = FQ_jksfs %>% pivot_longer(ends_with('anc'), names_to='pop1', values_to='anc') %>%
+  pivot_longer(ends_with('der'), names_to='pop2', values_to='der') %>% 
+  dplyr::filter(anc==1, der==1) %>% dplyr::select(pop1, pop2, anc, der, tau, rep, n_endo) %>%
+  dplyr::mutate(pop1=substr(pop1, 1, 3), pop2=substr(pop2, 1,3)) %>% 
+  dplyr::filter(pop1==pop2) %>% dplyr::group_by(pop1, rep) %>% 
+  dplyr::summarize(fab=weighted.mean(tau, n_endo))
+
+FQ_fab = FQ_fab_jk %>%  dplyr::group_by(pop1) %>%
+  dplyr::summarize(mean_fab=mean(fab), sdjk = sqrt((n() - 1) / n() * sum((mean_fab - fab)^2))) 
+
+```
 
 #### vcf-file
-This file, named {out}.vcf contains a vcf file with i) random read samples, ii)
-genotype likelihoods and iii) genotype probabilities for all sites with coverage.
+This file, named {out}.vcf contains a vcf file with i) random read samples, ii) genotype likelihoods and iii) genotype probabilities for all sites with coverage.
 
 #### snp-file
-This file, named {out}.snp.xz contains similar info as the VCF file, but more
-easily readable in R.
+This file, named {out}.snp.xz contains similar info as the VCF file, but more easily readable in R.This file contains information regarding the refrence and alternative allele counts in each position, and the genotype likelihoods.
 
 ```
-chrom  pos        map         ref  alt  tref  talt  G0          G1          G2          p         random_read  sfs
-1      834832     0.000000    G    C    1     1     -2.209128   -1.459541   -0.018131   0.976466  1            0
-1      839495     0.000000    G    T    1     0     -1.454317   -0.826969   -0.088351   0.890396  1            1
-1      846864     0.000000    G    C    3     0     -0.004820   -2.028945   -2.774279   0.006359  0            2
-1      851204     0.000000    G    C    4     1     -1.674939   -0.910296   -0.067567   0.917391  1            1
-1      853267     0.000000    G    T    1     0     -2.084439   -1.408942   -0.021013   0.972267  1            0
+chrom  pos        map         ref  alt  tref  talt  G0          G1          G2          p         random_read  sf
+1      1015154    0.000000    C    A    1     0     -0.002962   -2.167954   -5.458569   0.003400  0            0
+1      1092071    0.000000    C    A    1     0     -0.003161   -2.139916   -5.197744   0.003629  0            0
+1      1795131    0.028000    T    G    1     0     -0.002753   -2.199452   -6.323516   0.003159  0            0
+1      2455633    0.518000    C    G    1     0     -1.624553   -0.835890   -0.080742   0.903303  1            1
+1      2830189    0.662500    C    G    1     0     -0.027335   -1.258003   -2.237082   0.033397  0            2
+1      2847985    0.677100    A    T    1     0     -0.000340   -3.106295   -8.238986   0.000391  0            3
+
 ```
 
 #### pi-file
 
-This file, named {out}.pi.xz contains the pairwise differences used for the
-calculation of the f-statistics.
+This file, named {out}.pi.xz contains the pairwise differences used for the calculation of the f-statistics.
+
+The column "sex_chrom" indicates if the pi is calculated using autosomes or the sex chromosomes. Coulumns "pop1" and "pop2" list the two populations pi is estimated between, and "is_between" is True if pop1 and pop2 are not the same population (i.e the within population pairwise differences are calculated). The columns "sd" and "sterr" represents standard deviation and standard error, respectively.
+
 ```
 sex_chrom  pop1              pop2              is_between  pi        sd        sterr
 autosome   ALT               ALT               False       0.046972  0.002154  0.046409
@@ -157,16 +197,28 @@ autosome   ALT               DEN               True        0.308555  0.001155  0
 autosome   ALT               PAN               True        0.305752  0.001218  0.034899
 ```
 #### f-files
-Currently there are seperate output files for f2, f3 and f4 statistics, names
-{out}.f2.xz, {out}.f3.xz and {out}.f4.xz.
-These files contain the names of the individuals the statistics is calculated
-for, type of data (autosomal vs. sex chromosome), value of the statistics and
-the uncertainity.
+Currently there are seperate output files for f2, f3 and f4 statistics, names {out}.f2.xz, {out}.f3.xz and {out}.f4.xz.
+These files contain the names of the individuals the statistics is calculated for, type of data (autosomal vs. sex chromosome), value of the statistics and the uncertainity.
 
-Admixslug outputs additional files named {out}.f2.jk.xz, {out}.f3.jk.xz and
-{out}.f4.jk.xz. These files contain the names of the individuals the statistics
-is calculated for, type of data (autosomal vs. sex chromosome) and the value of
-the statistic for each JK resample.
+Admixslug outputs additional files named {out}.f2.jk.xz, {out}.f3.jk.xz and {out}.f4.jk.xz. These files contain the names of the individuals the statistics is calculated for, type of data (autosomal vs. sex chromosome) and the value of the statistic for each JK resample.
+
+Most important output file among these is the f4-file, which lists the f4-statistics calculated for all 4 combinations of the target, states, and the ancestral population provided when running admixslug. The coulumn sterr reports the standard error of the calculated statistics.
+
+```
+sex_chrom  A    B    C    D    f4                       sterr
+autosome   ALT  CHA  DEN  FQ   0.0073719974581820434    0.001107
+autosome   ALT  CHA  DEN  PAN  0.001100020360313171     0.000607
+autosome   ALT  CHA  DEN  VIN  0.01046360859292582      0.001053
+autosome   ALT  CHA  FQ   DEN  -0.0073719974581820434   0.001107
+autosome   ALT  CHA  FQ   PAN  -0.006271977097868874    0.001085
+autosome   ALT  CHA  FQ   VIN  0.003091611134743774     0.000862
+autosome   ALT  CHA  PAN  DEN  -0.001100020360313171    0.000607
+autosome   ALT  CHA  PAN  FQ   0.006271977097868874     0.001085
+```
+
+## Citation
+Our manuscript is currently under review, but if you use admixslug, you can cite our preprint:
+https://www.biorxiv.org/content/10.64898/2026.08.10.743885v1
 
 ## Contact
 Benjamin Peter [benjamin_peter@eva.mpg.de](benjamin_peter@eva.mpg.de), 
